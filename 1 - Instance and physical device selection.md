@@ -3,3 +3,10 @@ A Vulkan application starts by setting up the Vulkan API through a [`VkInstance
 #  Figuring out the setup design
 Do we require a Device manager and a Window manager? That will need to be injected in some way. 
 
+We will be starting with RAII system 
+https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization 
+#ResourceAcquisitionIsInitialized #RAII 
+
+so let's create an ModuleBaseInterface class that will have a Create and destroy and have it happen all at once. 
+
+
