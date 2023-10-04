@@ -54,3 +54,42 @@ classDiagram
 ```
 
 Module Registry
+
+All right using Macros for this makes no sense in this case cause it does requrie to make it so that we can easily create a namespced instance and try and create a module. 
+
+first, let's break something important down. 
+namespace area that will create a struct *# operator* this is the Stringifier operator. using the methadoly of 
+
+```Cpp 
+	#define REGISTER_MODULE(ModuleClass, ModuleName, ...)                   \  
+namespace { \  
+	// Creating a on stack struct registere
+    struct ModuleClass##Registrar { \  
+	    // creating a constructor for it \
+        ModuleClass##Registrar() { \  
+	        // initializing the input for the class we are trying to create \
+            static std::shared_ptr<ModuleClass> ModuleName = std::make_shared<ModuleClass>(); \  
+            // registering it 
+            ModuleRegistry::Instance().RegisterModule(ModuleName, {__VA_ARGS__}); \  
+        } \  
+    }; \  
+    // then creating an instance of it to actually call the constructor.
+    static ModuleClass##Registrar ModuleClass##registrar; \  
+}
+```
+
+The problems with this approach.
+
+1. **Static Initialization Order**: Be cautious when relying on static initialization order, especially when you have multiple translation units (source files) using this technique. The order of initialization of these static variables is not guaranteed and can lead to subtle bugs. It may work in simple cases but become problematic as your project grows.
+    
+2. **Multiple Declarations**: Each translation unit (source file) that includes this macro will generate a separate instance of the `ModuleClass##Registrar`. If you include this macro in multiple source files, you'll end up with multiple instances of the registrar, which could be unexpected behaviour. // can be fixed with inline static? 
+	SOl . 
+	By adding the `inline` keyword, you ensure that the `ModuleClass##registrar` variable is defined only once across all translation units. This will prevent the multiple-declaration issue and ensure that the registration happens once.
+
+Keep in mind that the use of `inline` for variables has a different meaning compared to functions. In this context, it ensures that the variable is defined only once, and the linker will merge all instances into a single one.
+    
+3. **Namespace Pollution**: This approach creates anonymous namespaces for each module, which may lead to unnecessary namespace pollution in your codebase.
+    
+4. **Clarity**: The approach may not be immediately obvious to someone reading your code, so it's essential to document it clearly for anyone working on the project.
+    
+5. **Error Handling**: This approach doesn't provide a straightforward way to handle errors during module registration. If module creation or registration fails, there's no mechanism to report or handle the error gracefully.
