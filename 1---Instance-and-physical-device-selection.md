@@ -9,4 +9,8 @@ https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization
 
 so let's create an ModuleBaseInterface class that will have a Create and destroy and have it happen all at once. 
 
+# Changing to vcpkg for cross platoform open dev for package management 
+Vcpkg works with everything so i will be using that for now as it makes the most difference
+
+
 
